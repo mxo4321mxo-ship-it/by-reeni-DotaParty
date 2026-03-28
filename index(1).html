@@ -1,0 +1,1576 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>DOTA PARTY</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Exo+2:wght@300;400;600;700;900&display=swap');
+
+  :root {
+    --navy: #050a1a;
+    --deep-blue: #0a1628;
+    --mid-blue: #0d1f3c;
+    --accent-blue: #1a3a6e;
+    --neon-blue: #4a9eff;
+    --neon-blue-glow: rgba(74,158,255,0.4);
+    --burgundy: #6b1a2a;
+    --deep-red: #8b1a2a;
+    --neon-red: #ff3355;
+    --neon-red-glow: rgba(255,51,85,0.4);
+    --gold: #c8962a;
+    --gold-light: #f0b84a;
+    --text-primary: #e8eaf6;
+    --text-secondary: #8899bb;
+    --text-dim: #445577;
+    --card-bg: rgba(10,22,40,0.9);
+    --glass: rgba(255,255,255,0.04);
+    --border: rgba(74,158,255,0.15);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: 'Exo 2', sans-serif;
+    background: var(--navy);
+    color: var(--text-primary);
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 80% 50% at 20% 20%, rgba(26,58,110,0.3) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 40% at 80% 80%, rgba(107,26,42,0.25) 0%, transparent 60%),
+      radial-gradient(ellipse 40% 30% at 50% 50%, rgba(10,22,40,0.8) 0%, transparent 80%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Particle stars */
+  .stars {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  .star {
+    position: absolute;
+    border-radius: 50%;
+    background: white;
+    animation: twinkle var(--dur, 3s) ease-in-out infinite var(--delay, 0s);
+  }
+  @keyframes twinkle {
+    0%,100% { opacity: var(--min-op, 0.1); transform: scale(1); }
+    50% { opacity: var(--max-op, 0.6); transform: scale(1.2); }
+  }
+
+  #app {
+    position: relative;
+    z-index: 1;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+
+  /* ─── SCREENS ─── */
+  .screen {
+    display: none;
+    width: 100%;
+    max-width: 480px;
+    animation: screenIn 0.4s cubic-bezier(0.34,1.56,0.64,1) both;
+  }
+  .screen.active { display: flex; flex-direction: column; align-items: center; gap: 16px; }
+
+  @keyframes screenIn {
+    from { opacity: 0; transform: translateY(30px) scale(0.95); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  @keyframes screenOut {
+    from { opacity: 1; transform: translateY(0) scale(1); }
+    to { opacity: 0; transform: translateY(-20px) scale(0.97); }
+  }
+  .screen.leaving { animation: screenOut 0.25s ease-out both; }
+
+  /* ─── LOGO ─── */
+  .logo {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(32px, 8vw, 52px);
+    font-weight: 900;
+    letter-spacing: 4px;
+    text-align: center;
+    line-height: 1;
+    position: relative;
+  }
+  .logo-dota {
+    background: linear-gradient(135deg, #c8962a 0%, #f0b84a 40%, #c8962a 70%, #ff3355 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    filter: drop-shadow(0 0 20px rgba(200,150,42,0.6));
+  }
+  .logo-party {
+    background: linear-gradient(135deg, #4a9eff 0%, #88ccff 50%, #4a9eff 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    filter: drop-shadow(0 0 20px rgba(74,158,255,0.6));
+    letter-spacing: 6px;
+  }
+  .logo-sub {
+    font-size: 11px;
+    letter-spacing: 5px;
+    color: var(--text-dim);
+    font-weight: 300;
+    text-transform: uppercase;
+    margin-top: 6px;
+    text-align: center;
+  }
+
+  /* ─── CARDS ─── */
+  .card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 20px;
+    width: 100%;
+    backdrop-filter: blur(12px);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.06);
+    position: relative;
+    overflow: hidden;
+  }
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(74,158,255,0.4), transparent);
+  }
+
+  .card-title {
+    font-family: 'Cinzel', serif;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+    text-align: center;
+  }
+
+  /* ─── BUTTONS ─── */
+  .btn {
+    width: 100%;
+    border: none;
+    border-radius: 14px;
+    padding: 18px 24px;
+    font-family: 'Exo 2', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    position: relative;
+    overflow: hidden;
+    text-transform: uppercase;
+  }
+  .btn::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(255,255,255,0);
+    transition: background 0.15s;
+  }
+  .btn:active::after { background: rgba(255,255,255,0.08); }
+  .btn:active { transform: scale(0.96); }
+
+  .btn-primary {
+    background: linear-gradient(135deg, #1a3a6e 0%, #0d2a56 50%, #0a1e40 100%);
+    color: #88ccff;
+    border: 1px solid rgba(74,158,255,0.3);
+    box-shadow: 0 4px 20px rgba(74,158,255,0.15), inset 0 1px 0 rgba(74,158,255,0.2);
+    animation: pulseBlueSoft 3s ease-in-out infinite;
+  }
+  @keyframes pulseBlueSoft {
+    0%,100% { box-shadow: 0 4px 20px rgba(74,158,255,0.15), inset 0 1px 0 rgba(74,158,255,0.2); }
+    50% { box-shadow: 0 4px 30px rgba(74,158,255,0.35), inset 0 1px 0 rgba(74,158,255,0.3); }
+  }
+
+  .btn-danger {
+    background: linear-gradient(135deg, #6b1a2a 0%, #4a0f1d 50%, #330a14 100%);
+    color: #ff8899;
+    border: 1px solid rgba(255,51,85,0.3);
+    box-shadow: 0 4px 20px rgba(255,51,85,0.15), inset 0 1px 0 rgba(255,51,85,0.2);
+    animation: pulseRedSoft 3s ease-in-out infinite;
+  }
+  @keyframes pulseRedSoft {
+    0%,100% { box-shadow: 0 4px 20px rgba(255,51,85,0.15), inset 0 1px 0 rgba(255,51,85,0.2); }
+    50% { box-shadow: 0 4px 30px rgba(255,51,85,0.35), inset 0 1px 0 rgba(255,51,85,0.3); }
+  }
+
+  .btn-gold {
+    background: linear-gradient(135deg, #5a3a00 0%, #3a2500 50%, #2a1a00 100%);
+    color: var(--gold-light);
+    border: 1px solid rgba(200,150,42,0.4);
+    box-shadow: 0 4px 20px rgba(200,150,42,0.2);
+  }
+
+  .btn-ghost {
+    background: var(--glass);
+    color: var(--text-secondary);
+    border: 1px solid rgba(255,255,255,0.08);
+    box-shadow: none;
+    font-size: 14px;
+    padding: 14px;
+  }
+  .btn-ghost:active { background: rgba(255,255,255,0.06); }
+
+  .btn-sm {
+    padding: 12px 16px;
+    font-size: 13px;
+    border-radius: 10px;
+    width: auto;
+  }
+
+  /* ─── MODE CARDS ─── */
+  .mode-cards { display: flex; flex-direction: column; gap: 12px; width: 100%; }
+  .mode-card {
+    background: var(--card-bg);
+    border-radius: 20px;
+    padding: 22px 20px;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: all 0.2s ease;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+  }
+  .mode-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .mode-card-letter::before { background: radial-gradient(circle at 30% 50%, rgba(74,158,255,0.08), transparent 70%); }
+  .mode-card-impostor::before { background: radial-gradient(circle at 30% 50%, rgba(255,51,85,0.08), transparent 70%); }
+  .mode-card:active { transform: scale(0.97); }
+  .mode-card:active::before { opacity: 1; }
+  .mode-card-letter { border-color: rgba(74,158,255,0.2); }
+  .mode-card-impostor { border-color: rgba(255,51,85,0.2); }
+
+  .mode-icon {
+    font-size: 42px;
+    line-height: 1;
+    flex-shrink: 0;
+    filter: drop-shadow(0 0 10px currentColor);
+  }
+  .mode-card-letter .mode-icon { color: var(--neon-blue); }
+  .mode-card-impostor .mode-icon { color: var(--neon-red); }
+
+  .mode-info { flex: 1; }
+  .mode-name {
+    font-family: 'Cinzel', serif;
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .mode-card-letter .mode-name { color: #88ccff; }
+  .mode-card-impostor .mode-name { color: #ff8899; }
+  .mode-desc { font-size: 12px; color: var(--text-dim); line-height: 1.4; }
+
+  .mode-arrow { color: var(--text-dim); font-size: 20px; }
+
+  /* ─── PLAYER SETUP ─── */
+  .player-count-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .count-label { font-size: 14px; color: var(--text-secondary); }
+  .count-controls { display: flex; align-items: center; gap: 12px; }
+  .count-btn {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    border: 1px solid rgba(74,158,255,0.3);
+    background: rgba(74,158,255,0.08);
+    color: var(--neon-blue);
+    font-size: 20px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.15s;
+    line-height: 1;
+  }
+  .count-btn:active { transform: scale(0.88); background: rgba(74,158,255,0.2); }
+  .count-value { font-size: 24px; font-weight: 700; color: var(--text-primary); min-width: 28px; text-align: center; }
+
+  .player-inputs { display: flex; flex-direction: column; gap: 8px; }
+  .player-input-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .player-num {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    background: var(--accent-blue);
+    color: var(--neon-blue);
+    font-size: 12px;
+    font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .player-input {
+    flex: 1;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(74,158,255,0.15);
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-family: 'Exo 2', sans-serif;
+    font-size: 15px;
+    color: var(--text-primary);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .player-input:focus { border-color: rgba(74,158,255,0.5); background: rgba(74,158,255,0.04); }
+  .player-input::placeholder { color: var(--text-dim); }
+
+  /* ─── PASS DEVICE ─── */
+  .pass-avatar {
+    width: 100px; height: 100px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent-blue), var(--burgundy));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 48px;
+    margin: 0 auto 16px;
+    box-shadow: 0 0 30px rgba(74,158,255,0.3), 0 0 60px rgba(74,158,255,0.1);
+    animation: avatarPulse 2s ease-in-out infinite;
+  }
+  @keyframes avatarPulse {
+    0%,100% { box-shadow: 0 0 30px rgba(74,158,255,0.3), 0 0 60px rgba(74,158,255,0.1); }
+    50% { box-shadow: 0 0 40px rgba(74,158,255,0.5), 0 0 80px rgba(74,158,255,0.2); }
+  }
+  .pass-name {
+    font-family: 'Cinzel', serif;
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--neon-blue);
+    text-align: center;
+    text-shadow: 0 0 20px rgba(74,158,255,0.5);
+  }
+  .pass-instruction {
+    font-size: 14px;
+    color: var(--text-secondary);
+    text-align: center;
+    line-height: 1.5;
+    margin-top: 4px;
+  }
+
+  /* ─── ROLE REVEAL ─── */
+  .role-badge {
+    width: 100%;
+    padding: 28px 20px;
+    border-radius: 20px;
+    text-align: center;
+    animation: roleReveal 0.5s cubic-bezier(0.34,1.56,0.64,1) both;
+  }
+  @keyframes roleReveal {
+    from { opacity: 0; transform: scale(0.7) rotate(-3deg); }
+    to { opacity: 1; transform: scale(1) rotate(0deg); }
+  }
+  .role-badge-normal {
+    background: linear-gradient(135deg, rgba(26,58,110,0.8), rgba(10,30,64,0.9));
+    border: 2px solid rgba(74,158,255,0.4);
+    box-shadow: 0 0 40px rgba(74,158,255,0.2), inset 0 1px 0 rgba(74,158,255,0.2);
+  }
+  .role-badge-impostor {
+    background: linear-gradient(135deg, rgba(107,26,42,0.8), rgba(50,10,20,0.9));
+    border: 2px solid rgba(255,51,85,0.4);
+    box-shadow: 0 0 40px rgba(255,51,85,0.2), inset 0 1px 0 rgba(255,51,85,0.2);
+  }
+  .role-emoji { font-size: 56px; margin-bottom: 12px; display: block; animation: emojiFloat 2s ease-in-out infinite; }
+  @keyframes emojiFloat {
+    0%,100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+  }
+  .role-title {
+    font-family: 'Cinzel', serif;
+    font-size: 13px;
+    letter-spacing: 4px;
+    font-weight: 400;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .role-badge-normal .role-title { color: rgba(74,158,255,0.7); }
+  .role-badge-impostor .role-title { color: rgba(255,51,85,0.7); }
+
+  .role-player-name {
+    font-family: 'Cinzel', serif;
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 16px;
+  }
+  .role-badge-normal .role-player-name { color: #88ccff; }
+  .role-badge-impostor .role-player-name { color: #ff8899; }
+
+  .hero-display {
+    background: rgba(0,0,0,0.3);
+    border-radius: 12px;
+    padding: 16px;
+    margin-top: 8px;
+  }
+  .hero-label {
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .hero-name {
+    font-family: 'Cinzel', serif;
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--gold-light);
+    text-shadow: 0 0 20px rgba(200,150,42,0.5);
+  }
+
+  .impostor-hint {
+    background: rgba(255,51,85,0.06);
+    border: 1px solid rgba(255,51,85,0.2);
+    border-radius: 10px;
+    padding: 12px 16px;
+    font-size: 13px;
+    color: rgba(255,136,153,0.8);
+    text-align: center;
+    line-height: 1.4;
+    margin-top: 8px;
+  }
+
+  /* ─── LETTER DISPLAY ─── */
+  .letter-card {
+    width: 100%;
+    padding: 24px;
+    border-radius: 20px;
+    text-align: center;
+    background: linear-gradient(135deg, rgba(26,58,110,0.7), rgba(10,22,40,0.9));
+    border: 1px solid rgba(74,158,255,0.25);
+  }
+  .letter-big {
+    font-family: 'Cinzel', serif;
+    font-size: 100px;
+    font-weight: 900;
+    line-height: 1;
+    background: linear-gradient(135deg, #4a9eff 0%, #88ccff 50%, #ff3355 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    filter: drop-shadow(0 0 20px rgba(74,158,255,0.5));
+    animation: letterPop 0.5s cubic-bezier(0.34,1.56,0.64,1) both;
+  }
+  @keyframes letterPop {
+    from { opacity: 0; transform: scale(0.4) rotate(10deg); }
+    to { opacity: 1; transform: scale(1) rotate(0deg); }
+  }
+  .letter-subtitle { font-size: 13px; color: var(--text-secondary); margin-top: 8px; letter-spacing: 1px; }
+
+  /* ─── PLAYER LIST (game) ─── */
+  .player-order {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .player-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid transparent;
+    transition: all 0.2s;
+  }
+  .player-item.current {
+    background: rgba(74,158,255,0.08);
+    border-color: rgba(74,158,255,0.25);
+  }
+  .player-item.done { opacity: 0.4; }
+  .player-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--text-dim);
+    flex-shrink: 0;
+  }
+  .player-item.current .player-dot {
+    background: var(--neon-blue);
+    box-shadow: 0 0 8px var(--neon-blue);
+    animation: dotPulse 1s ease-in-out infinite;
+  }
+  @keyframes dotPulse {
+    0%,100% { transform: scale(1); }
+    50% { transform: scale(1.5); }
+  }
+  .player-item-name { font-size: 14px; flex: 1; }
+  .player-item.current .player-item-name { color: var(--text-primary); font-weight: 600; }
+  .player-item-status { font-size: 12px; color: var(--text-dim); }
+  .player-item.current .player-item-status { color: var(--neon-blue); }
+
+  /* ─── VOTING ─── */
+  .vote-players { display: flex; flex-direction: column; gap: 8px; width: 100%; }
+  .vote-option {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    border-radius: 12px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.08);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .vote-option:active { transform: scale(0.97); }
+  .vote-option.selected {
+    background: rgba(255,51,85,0.1);
+    border-color: rgba(255,51,85,0.4);
+  }
+  .vote-option.voted-by { opacity: 0.4; pointer-events: none; }
+  .vote-radio {
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    border: 2px solid rgba(255,255,255,0.2);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.15s;
+  }
+  .vote-option.selected .vote-radio {
+    border-color: var(--neon-red);
+    background: rgba(255,51,85,0.2);
+  }
+  .vote-radio-inner {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: var(--neon-red);
+    display: none;
+  }
+  .vote-option.selected .vote-radio-inner { display: block; }
+  .vote-name { font-size: 16px; font-weight: 600; flex: 1; }
+  .vote-count-badge {
+    background: rgba(255,255,255,0.08);
+    border-radius: 20px;
+    padding: 2px 10px;
+    font-size: 12px;
+    color: var(--text-secondary);
+  }
+
+  /* ─── VOTE PROGRESS ─── */
+  .vote-progress-list { display: flex; flex-direction: column; gap: 6px; width: 100%; }
+  .vote-progress-item { display: flex; align-items: center; gap: 10px; }
+  .vote-progress-name { font-size: 13px; color: var(--text-secondary); min-width: 80px; }
+  .vote-bar-bg {
+    flex: 1; height: 6px;
+    background: rgba(255,255,255,0.06);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .vote-bar-fill {
+    height: 100%;
+    border-radius: 3px;
+    background: linear-gradient(90deg, var(--neon-red), #ff6688);
+    transition: width 0.5s ease;
+  }
+  .vote-count-num { font-size: 12px; color: var(--text-dim); min-width: 20px; text-align: right; }
+
+  /* ─── RESULTS ─── */
+  .result-banner {
+    width: 100%;
+    padding: 30px 20px;
+    border-radius: 20px;
+    text-align: center;
+    animation: resultBounce 0.6s cubic-bezier(0.34,1.56,0.64,1) both;
+  }
+  @keyframes resultBounce {
+    from { opacity: 0; transform: scale(0.6); }
+    to { opacity: 1; transform: scale(1); }
+  }
+  .result-win {
+    background: linear-gradient(135deg, rgba(26,58,110,0.8), rgba(10,30,64,0.9));
+    border: 2px solid rgba(74,158,255,0.5);
+    box-shadow: 0 0 50px rgba(74,158,255,0.2);
+  }
+  .result-impostor-win {
+    background: linear-gradient(135deg, rgba(107,26,42,0.8), rgba(50,10,20,0.9));
+    border: 2px solid rgba(255,51,85,0.5);
+    box-shadow: 0 0 50px rgba(255,51,85,0.2);
+  }
+  .result-emoji { font-size: 64px; display: block; margin-bottom: 12px; }
+  .result-title {
+    font-family: 'Cinzel', serif;
+    font-size: 28px;
+    font-weight: 900;
+    margin-bottom: 8px;
+  }
+  .result-win .result-title { color: #88ccff; text-shadow: 0 0 20px rgba(74,158,255,0.5); }
+  .result-impostor-win .result-title { color: #ff8899; text-shadow: 0 0 20px rgba(255,51,85,0.5); }
+  .result-subtitle { font-size: 14px; color: var(--text-secondary); }
+
+  .reveal-box {
+    background: rgba(0,0,0,0.3);
+    border-radius: 12px;
+    padding: 16px;
+    text-align: center;
+  }
+  .reveal-label { font-size: 11px; letter-spacing: 3px; color: var(--text-dim); text-transform: uppercase; margin-bottom: 4px; }
+  .reveal-value {
+    font-family: 'Cinzel', serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--gold-light);
+    text-shadow: 0 0 20px rgba(200,150,42,0.4);
+  }
+  .reveal-impostor { color: var(--neon-red); text-shadow: 0 0 20px rgba(255,51,85,0.4); }
+
+  /* ─── GUESS INPUT ─── */
+  .guess-input {
+    width: 100%;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,51,85,0.25);
+    border-radius: 10px;
+    padding: 14px 16px;
+    font-family: 'Exo 2', sans-serif;
+    font-size: 16px;
+    color: var(--text-primary);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .guess-input:focus { border-color: rgba(255,51,85,0.5); }
+  .guess-input::placeholder { color: var(--text-dim); }
+
+  /* ─── DIVIDER ─── */
+  .divider {
+    width: 100%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--border), transparent);
+  }
+
+  /* ─── INFO CHIPS ─── */
+  .info-row { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+  .chip {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 20px;
+    padding: 5px 12px;
+    font-size: 12px;
+    color: var(--text-secondary);
+    display: flex; align-items: center; gap: 5px;
+  }
+  .chip-blue { border-color: rgba(74,158,255,0.25); color: rgba(74,158,255,0.8); }
+  .chip-red { border-color: rgba(255,51,85,0.25); color: rgba(255,51,85,0.8); }
+
+  /* ─── PHASE INDICATOR ─── */
+  .phase-steps {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    justify-content: center;
+  }
+  .phase-step {
+    width: 28px; height: 3px;
+    border-radius: 2px;
+    background: rgba(255,255,255,0.1);
+  }
+  .phase-step.active { background: var(--neon-blue); box-shadow: 0 0 8px rgba(74,158,255,0.5); }
+  .phase-step.done { background: rgba(74,158,255,0.4); }
+
+  /* ─── ROUND HEADER ─── */
+  .round-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    margin-bottom: 4px;
+  }
+  .round-info { font-size: 12px; color: var(--text-dim); }
+  .round-mode {
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+  .round-mode-letter { color: rgba(74,158,255,0.6); }
+  .round-mode-impostor { color: rgba(255,51,85,0.6); }
+
+  /* scrollbar */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--accent-blue); border-radius: 2px; }
+
+  /* hidden helper */
+  .hidden { display: none !important; }
+
+  /* Fade overlay */
+  .fade-overlay {
+    position: fixed;
+    inset: 0;
+    background: black;
+    z-index: 100;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.25s;
+  }
+  .fade-overlay.active { opacity: 1; pointer-events: all; }
+
+  /* ─── DESCRIPTION LIST ─── */
+  .desc-list { display: flex; flex-direction: column; gap: 6px; width: 100%; }
+  .desc-item {
+    background: rgba(255,255,255,0.03);
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 14px;
+    border: 1px solid rgba(255,255,255,0.06);
+    display: flex;
+    gap: 8px;
+    align-items: baseline;
+  }
+  .desc-author { font-size: 11px; color: var(--text-dim); min-width: 60px; }
+  .desc-text { color: var(--text-secondary); flex: 1; }
+
+  .scroll-area { max-height: 180px; overflow-y: auto; width: 100%; }
+</style>
+</head>
+<body>
+
+<div class="stars" id="stars"></div>
+<div class="fade-overlay" id="fadeOverlay"></div>
+
+<div id="app">
+
+  <!-- ░░░ MAIN MENU ░░░ -->
+  <div class="screen active" id="screenMenu">
+    <div style="text-align:center; margin-bottom: 8px;">
+      <div class="logo">
+        <div class="logo-dota">DOTA</div>
+        <div class="logo-party">PARTY</div>
+      </div>
+      <div class="logo-sub">вечеринка у героев</div>
+    </div>
+
+    <div class="mode-cards">
+      <div class="mode-card mode-card-letter" onclick="selectMode('letter')">
+        <div class="mode-icon" style="color:var(--neon-blue)">🔤</div>
+        <div class="mode-info">
+          <div class="mode-name">Буква</div>
+          <div class="mode-desc">Опишите героя словами на одну букву</div>
+        </div>
+        <div class="mode-arrow">›</div>
+      </div>
+
+      <div class="mode-card mode-card-impostor" onclick="selectMode('impostor')">
+        <div class="mode-icon" style="color:var(--neon-red)">🕵️</div>
+        <div class="mode-info">
+          <div class="mode-name">Импостер</div>
+          <div class="mode-desc">Один игрок не знает героя — найдите его!</div>
+        </div>
+        <div class="mode-arrow">›</div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:4px;">
+      <div style="font-size:12px; color:var(--text-dim); text-align:center; line-height:1.6;">
+        🎮 3–10 игроков · 50 героев Dota 2 · Передай телефон
+      </div>
+    </div>
+  </div>
+
+  <!-- ░░░ PLAYER SETUP ░░░ -->
+  <div class="screen" id="screenSetup">
+    <div class="logo" style="font-size:24px; margin-bottom:4px;">
+      <span class="logo-dota" style="font-size:inherit;">⚔</span>
+      <span style="font-family:'Cinzel',serif; color:var(--text-secondary); font-size:18px; letter-spacing:2px;"> ИГРОКИ</span>
+    </div>
+
+    <div class="card">
+      <div class="player-count-row">
+        <span class="count-label">Количество игроков</span>
+        <div class="count-controls">
+          <button class="count-btn" onclick="changePlayerCount(-1)">−</button>
+          <span class="count-value" id="playerCountDisplay">4</span>
+          <button class="count-btn" onclick="changePlayerCount(1)">+</button>
+        </div>
+      </div>
+      <div class="divider" style="margin-bottom:14px;"></div>
+      <div class="player-inputs" id="playerInputs"></div>
+    </div>
+
+    <button class="btn btn-primary" onclick="startGame()">▶ НАЧАТЬ ИГРУ</button>
+    <button class="btn btn-ghost" onclick="goTo('screenMenu')">← Назад</button>
+  </div>
+
+  <!-- ░░░ PASS DEVICE ░░░ -->
+  <div class="screen" id="screenPass">
+    <div class="pass-avatar" id="passAvatar">👤</div>
+    <div class="pass-name" id="passPlayerName">Игрок 1</div>
+    <div class="pass-instruction">Передай телефон этому игроку.<br>Остальные — не смотрите!</div>
+
+    <div class="card" style="text-align:center; margin-top:4px;">
+      <div style="font-size:13px; color:var(--text-dim); margin-bottom:12px;">Готов(а) увидеть свою роль?</div>
+      <button class="btn btn-primary" onclick="revealRole()">🔍 Открыть роль</button>
+    </div>
+  </div>
+
+  <!-- ░░░ ROLE REVEAL ░░░ -->
+  <div class="screen" id="screenReveal">
+    <div id="roleBadge" class="role-badge role-badge-normal">
+      <span class="role-emoji" id="roleEmoji">🛡️</span>
+      <div class="role-title" id="roleTitle">МИРНЫЙ ЖИТЕЛЬ</div>
+      <div class="role-player-name" id="rolePlayerName">Игрок</div>
+      <div class="hero-display" id="heroDisplay">
+        <div class="hero-label">Герой этого раунда</div>
+        <div class="hero-name" id="heroNameDisplay">Invoker</div>
+      </div>
+      <div class="impostor-hint hidden" id="impostorHint">
+        👁️ Ты — <strong>Импостер</strong>!<br>
+        Ты не знаешь героя. Притворяйся, что знаешь.<br>
+        Угадай героя перед голосованием!
+      </div>
+    </div>
+
+    <!-- Letter mode info -->
+    <div class="card" id="letterModeInfo">
+      <div class="letter-card">
+        <div class="letter-big" id="revealLetter">А</div>
+        <div class="letter-subtitle">Слова только на эту букву!</div>
+      </div>
+    </div>
+
+    <button class="btn btn-primary" id="btnRevealDone" onclick="finishReveal()">✓ Запомнил(а) — Передать</button>
+  </div>
+
+  <!-- ░░░ GAME SCREEN — LETTER MODE ░░░ -->
+  <div class="screen" id="screenLetterGame">
+    <div class="round-header">
+      <span class="round-info" id="lgRoundInfo">Раунд 1</span>
+      <span class="round-mode round-mode-letter">◈ БУКВА</span>
+    </div>
+
+    <div class="card" style="text-align:center;">
+      <div class="letter-big" id="lgLetter" style="font-size:70px; line-height:1.1;">А</div>
+      <div style="font-size:12px; color:var(--text-secondary); margin-top:6px;">Герой будет раскрыт после всех описаний</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Очередь игроков</div>
+      <div class="player-order" id="lgPlayerList"></div>
+    </div>
+
+    <button class="btn btn-primary" id="btnLgNext" onclick="letterNextPlayer()">→ Следующий игрок</button>
+    <button class="btn btn-danger hidden" id="btnRevealHero" onclick="revealHero()">🔓 Раскрыть героя</button>
+  </div>
+
+  <!-- ░░░ GAME SCREEN — IMPOSTOR DESCRIPTIONS ░░░ -->
+  <div class="screen" id="screenImpostorGame">
+    <div class="round-header">
+      <span class="round-info" id="igRoundInfo">Раунд 1</span>
+      <span class="round-mode round-mode-impostor">◈ ИМПОСТЕР</span>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Текущий игрок</div>
+      <div style="text-align:center; padding: 8px 0;">
+        <div style="font-size:20px; font-weight:700; color:var(--neon-blue);" id="igCurrentPlayer">Игрок 1</div>
+        <div style="font-size:13px; color:var(--text-dim); margin-top:4px;">Дайте короткое описание героя</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Описания</div>
+      <div class="scroll-area">
+        <div class="desc-list" id="igDescList">
+          <div style="font-size:13px; color:var(--text-dim); text-align:center; padding:12px;">Пока нет описаний</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" id="igInputCard">
+      <textarea id="igDescInput" class="guess-input" placeholder="Ваше описание героя..." rows="2" style="resize:none; width:100%;"></textarea>
+      <button class="btn btn-primary" style="margin-top:10px;" onclick="submitDescription()">✓ Подтвердить</button>
+    </div>
+
+    <button class="btn btn-danger hidden" id="btnStartVoting" onclick="startVoting()">🗳 Начать голосование</button>
+  </div>
+
+  <!-- ░░░ VOTING SCREEN ░░░ -->
+  <div class="screen" id="screenVoting">
+    <div class="round-header">
+      <span class="round-info" id="votingRoundInfo">Голосование</span>
+      <span class="round-mode round-mode-impostor">◈ ИМПОСТЕР</span>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Кто импостер?</div>
+      <div style="font-size:12px; color:var(--text-dim); text-align:center; margin-bottom:12px;" id="votingSubtitle">Голосует: Игрок 1</div>
+      <div class="vote-players" id="votePlayersList"></div>
+    </div>
+
+    <!-- descriptions for reference -->
+    <div class="card">
+      <div class="card-title">Описания игроков</div>
+      <div class="scroll-area">
+        <div class="desc-list" id="votingDescList"></div>
+      </div>
+    </div>
+
+    <button class="btn btn-danger" id="btnConfirmVote" onclick="confirmVote()" disabled style="opacity:0.5;">🗳 Проголосовать</button>
+    <button class="btn btn-ghost hidden" id="btnShowVoteResults" onclick="showVoteResults()">📊 Результаты голосования</button>
+  </div>
+
+  <!-- ░░░ IMPOSTOR GUESS SCREEN ░░░ -->
+  <div class="screen" id="screenGuess">
+    <div class="card" style="text-align:center;">
+      <span style="font-size:48px; display:block; margin-bottom:12px; animation: emojiFloat 2s infinite;">🕵️</span>
+      <div style="font-family:'Cinzel',serif; font-size:18px; color:#ff8899; margin-bottom:8px;">Шанс импостера!</div>
+      <div style="font-size:14px; color:var(--text-secondary); line-height:1.5;" id="impostorGuessName">
+        Игрок — ты был разоблачён как импостер!<br>
+        Угадай героя — и всё равно победишь.
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Кто был герой?</div>
+      <input type="text" class="guess-input" id="impostorGuessInput" placeholder="Введи имя героя...">
+      <button class="btn btn-danger" style="margin-top:12px;" onclick="submitGuess()">⚡ Угадать!</button>
+    </div>
+
+    <div class="card" style="background: rgba(255,51,85,0.05); border-color:rgba(255,51,85,0.15);">
+      <div class="card-title" style="margin-bottom:8px;">Список героев</div>
+      <div id="heroesList" style="display:flex; flex-wrap:wrap; gap:6px; max-height:160px; overflow-y:auto;"></div>
+    </div>
+  </div>
+
+  <!-- ░░░ HERO REVEAL (letter mode) ░░░ -->
+  <div class="screen" id="screenHeroReveal">
+    <div class="result-banner result-win" style="text-align:center;">
+      <span class="result-emoji">🔓</span>
+      <div class="result-title" style="font-size:22px;">Герой раскрыт!</div>
+      <div style="font-family:'Cinzel',serif; font-size:28px; font-weight:900; color:var(--gold-light); text-shadow: 0 0 20px rgba(200,150,42,0.5); margin-top:12px;" id="revealHeroName">Invoker</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Описания игроков</div>
+      <div class="scroll-area">
+        <div class="desc-list" id="revealDescList"></div>
+      </div>
+    </div>
+
+    <button class="btn btn-primary" onclick="nextRound()">▶ Следующий раунд</button>
+    <button class="btn btn-ghost" onclick="goTo('screenMenu')">🏠 Главное меню</button>
+  </div>
+
+  <!-- ░░░ RESULT SCREEN ░░░ -->
+  <div class="screen" id="screenResult">
+    <div class="result-banner" id="resultBanner">
+      <span class="result-emoji" id="resultEmoji">🎉</span>
+      <div class="result-title" id="resultTitle">Мирные победили!</div>
+      <div class="result-subtitle" id="resultSubtitle">Импостер был разоблачён</div>
+    </div>
+
+    <div class="card">
+      <div class="reveal-box" style="margin-bottom:10px;">
+        <div class="reveal-label">Был герой</div>
+        <div class="reveal-value" id="resultHeroName">Invoker</div>
+      </div>
+      <div class="reveal-box">
+        <div class="reveal-label">Импостер</div>
+        <div class="reveal-value reveal-impostor" id="resultImpostorName">Игрок</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Все описания</div>
+      <div class="scroll-area">
+        <div class="desc-list" id="resultDescList"></div>
+      </div>
+    </div>
+
+    <button class="btn btn-primary" onclick="nextRound()">▶ Ещё раунд</button>
+    <button class="btn btn-ghost" onclick="goTo('screenMenu')">🏠 Главное меню</button>
+  </div>
+
+</div><!-- /app -->
+
+<script>
+// ════════════════════════════════════════
+//  CONSTANTS
+// ════════════════════════════════════════
+const HEROES = [
+  'Invoker','Pudge','Juggernaut','Phantom Assassin','Axe',
+  'Sniper','Lion','Shadow Fiend','Crystal Maiden','Storm Spirit',
+  'Anti-Mage','Drow Ranger','Mars','Faceless Void','Tinker',
+  'Slark','Witch Doctor','Bristleback','Ursa','Lina',
+  'Zeus','Tiny','Kunkka','Legion Commander','Skywrath Mage',
+  'Queen of Pain','Huskar','Bloodseeker','Morphling','Riki',
+  'Earthshaker','Bane','Enigma','Dark Seer','Omniknight',
+  'Abaddon','Oracle','Chen','Visage','Meepo',
+  'Arc Warden','Clinkz','Gyrocopter','Lifestealer','Night Stalker',
+  'Spectre','Terrorblade','Viper','Weaver','Pangolier'
+];
+
+const AVATARS = ['⚔️','🛡️','🏹','🔮','🌊','🔥','⚡','🌀','💀','🐉','🦅','🌑','🎯','🔱','💥'];
+const LETTERS = 'АБВГДЕЖЗИЙКЛМНОПРСТУФХЦЧШЩЭЮЯ'.split('');
+
+// ════════════════════════════════════════
+//  STATE
+// ════════════════════════════════════════
+let state = {
+  mode: 'letter',
+  players: [],
+  playerCount: 4,
+  currentHero: '',
+  currentLetter: '',
+  currentPlayerIdx: 0,
+  impostorIdx: -1,
+  descriptions: [],   // {player, text}
+  votes: {},          // {voterName: votedForName}
+  phase: 'menu',      // menu | setup | pass | reveal | game | voting | guess | result
+  revealPhaseIdx: 0,  // which player is being revealed
+  round: 1,
+};
+
+// ════════════════════════════════════════
+//  STARS BACKGROUND
+// ════════════════════════════════════════
+(function createStars() {
+  const container = document.getElementById('stars');
+  for (let i = 0; i < 80; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    const size = Math.random() * 2.5 + 0.5;
+    s.style.cssText = `
+      width:${size}px; height:${size}px;
+      left:${Math.random()*100}%;
+      top:${Math.random()*100}%;
+      --dur:${2 + Math.random()*4}s;
+      --delay:${Math.random()*4}s;
+      --min-op:${0.05 + Math.random()*0.1};
+      --max-op:${0.3 + Math.random()*0.5};
+    `;
+    container.appendChild(s);
+  }
+})();
+
+// ════════════════════════════════════════
+//  NAVIGATION
+// ════════════════════════════════════════
+function goTo(screenId, instant) {
+  if (!instant) {
+    const overlay = document.getElementById('fadeOverlay');
+    overlay.classList.add('active');
+    setTimeout(() => {
+      _switchScreen(screenId);
+      overlay.classList.remove('active');
+    }, 220);
+  } else {
+    _switchScreen(screenId);
+  }
+}
+
+function _switchScreen(screenId) {
+  document.querySelectorAll('.screen.active').forEach(s => s.classList.remove('active'));
+  const target = document.getElementById(screenId);
+  if (target) { target.classList.add('active'); window.scrollTo(0,0); }
+}
+
+// ════════════════════════════════════════
+//  MODE SELECT
+// ════════════════════════════════════════
+function selectMode(mode) {
+  state.mode = mode;
+  buildPlayerInputs();
+  goTo('screenSetup');
+}
+
+// ════════════════════════════════════════
+//  PLAYER SETUP
+// ════════════════════════════════════════
+function buildPlayerInputs() {
+  const container = document.getElementById('playerInputs');
+  container.innerHTML = '';
+  document.getElementById('playerCountDisplay').textContent = state.playerCount;
+  for (let i = 0; i < state.playerCount; i++) {
+    const row = document.createElement('div');
+    row.className = 'player-input-row';
+    row.innerHTML = `
+      <div class="player-num">${i+1}</div>
+      <input class="player-input" type="text" placeholder="Игрок ${i+1}"
+        value="${state.players[i] || ''}"
+        oninput="state.players[${i}]=this.value"
+        maxlength="20">
+    `;
+    container.appendChild(row);
+  }
+}
+
+function changePlayerCount(delta) {
+  const nv = Math.max(3, Math.min(10, state.playerCount + delta));
+  if (nv === state.playerCount) return;
+  state.playerCount = nv;
+  buildPlayerInputs();
+}
+
+function startGame() {
+  // Fill missing names
+  const names = [];
+  const inputs = document.querySelectorAll('.player-input');
+  inputs.forEach((inp, i) => {
+    names.push(inp.value.trim() || `Игрок ${i+1}`);
+  });
+  // Shuffle players
+  state.players = shuffle([...names]);
+  state.round = 1;
+  state.descriptions = [];
+  state.votes = {};
+  beginRound();
+}
+
+function beginRound() {
+  state.currentHero = HEROES[Math.floor(Math.random() * HEROES.length)];
+  state.currentLetter = LETTERS[Math.floor(Math.random() * LETTERS.length)];
+  state.descriptions = [];
+  state.votes = {};
+  state.currentPlayerIdx = 0;
+  state.revealPhaseIdx = 0;
+
+  if (state.mode === 'impostor') {
+    state.impostorIdx = Math.floor(Math.random() * state.players.length);
+  }
+
+  setupPassScreen();
+  goTo('screenPass');
+}
+
+function nextRound() {
+  state.round++;
+  state.descriptions = [];
+  state.votes = {};
+  beginRound();
+}
+
+// ════════════════════════════════════════
+//  PASS → REVEAL FLOW
+// ════════════════════════════════════════
+function setupPassScreen() {
+  const idx = state.revealPhaseIdx;
+  const player = state.players[idx];
+  document.getElementById('passPlayerName').textContent = player;
+  document.getElementById('passAvatar').textContent = AVATARS[idx % AVATARS.length];
+}
+
+function revealRole() {
+  const idx = state.revealPhaseIdx;
+  const player = state.players[idx];
+  const isImpostor = state.mode === 'impostor' && idx === state.impostorIdx;
+
+  const badge = document.getElementById('roleBadge');
+  const emoji = document.getElementById('roleEmoji');
+  const title = document.getElementById('roleTitle');
+  const pname = document.getElementById('rolePlayerName');
+  const heroDisp = document.getElementById('heroDisplay');
+  const impostorHint = document.getElementById('impostorHint');
+  const letterInfo = document.getElementById('letterModeInfo');
+
+  // Reset classes
+  badge.className = 'role-badge ' + (isImpostor ? 'role-badge-impostor' : 'role-badge-normal');
+  impostorHint.classList.add('hidden');
+  heroDisp.style.display = 'block';
+  letterInfo.style.display = 'block';
+
+  pname.textContent = player;
+
+  if (state.mode === 'letter') {
+    emoji.textContent = '🔤';
+    title.textContent = 'ТВОЯ РОЛЬ';
+    document.getElementById('heroNameDisplay').textContent = state.currentHero;
+    document.getElementById('revealLetter').textContent = state.currentLetter;
+    letterInfo.classList.remove('hidden');
+    document.getElementById('btnRevealDone').textContent = '✓ Запомнил(а) — Передать';
+  } else {
+    // Impostor mode
+    letterInfo.classList.add('hidden');
+    if (isImpostor) {
+      emoji.textContent = '🕵️';
+      title.textContent = 'ТЫ — ИМПОСТЕР';
+      heroDisp.style.display = 'none';
+      impostorHint.classList.remove('hidden');
+    } else {
+      emoji.textContent = '🛡️';
+      title.textContent = 'МИРНЫЙ ИГРОК';
+      document.getElementById('heroNameDisplay').textContent = state.currentHero;
+    }
+    document.getElementById('btnRevealDone').textContent = idx < state.players.length - 1
+      ? '✓ Запомнил(а) — Передать' : '▶ Начать игру!';
+  }
+
+  goTo('screenReveal');
+}
+
+function finishReveal() {
+  state.revealPhaseIdx++;
+  if (state.revealPhaseIdx < state.players.length) {
+    // Pass to next player
+    setupPassScreen();
+    goTo('screenPass');
+  } else {
+    // All revealed, start game
+    state.currentPlayerIdx = 0;
+    if (state.mode === 'letter') {
+      startLetterGame();
+    } else {
+      startImpostorGame();
+    }
+  }
+}
+
+// ════════════════════════════════════════
+//  LETTER MODE GAME
+// ════════════════════════════════════════
+function startLetterGame() {
+  document.getElementById('lgLetter').textContent = state.currentLetter;
+  updateLetterPlayerList();
+  document.getElementById('lgRoundInfo').textContent = `Раунд ${state.round}`;
+  document.getElementById('btnLgNext').classList.remove('hidden');
+  document.getElementById('btnRevealHero').classList.add('hidden');
+  goTo('screenLetterGame');
+}
+
+function updateLetterPlayerList() {
+  const list = document.getElementById('lgPlayerList');
+  list.innerHTML = '';
+  state.players.forEach((p, i) => {
+    const item = document.createElement('div');
+    item.className = 'player-item' +
+      (i === state.currentPlayerIdx ? ' current' : '') +
+      (i < state.currentPlayerIdx ? ' done' : '');
+    const desc = state.descriptions.find(d => d.player === p);
+    item.innerHTML = `
+      <div class="player-dot"></div>
+      <div class="player-item-name">${p}</div>
+      <div class="player-item-status">${
+        i < state.currentPlayerIdx ? (desc ? `"${desc.text.slice(0,16)}…"` : '✓') :
+        i === state.currentPlayerIdx ? 'Сейчас говорит' : 'Ожидает'
+      }</div>
+    `;
+    list.appendChild(item);
+  });
+}
+
+function letterNextPlayer() {
+  // prompt current to speak (just advance)
+  state.currentPlayerIdx++;
+  if (state.currentPlayerIdx >= state.players.length) {
+    // All done
+    document.getElementById('btnLgNext').classList.add('hidden');
+    document.getElementById('btnRevealHero').classList.remove('hidden');
+  }
+  updateLetterPlayerList();
+}
+
+function revealHero() {
+  // Build desc list
+  const list = document.getElementById('revealDescList');
+  list.innerHTML = '';
+  if (state.descriptions.length === 0) {
+    list.innerHTML = '<div style="font-size:13px;color:var(--text-dim);text-align:center;padding:8px;">Описания не записывались</div>';
+  } else {
+    state.descriptions.forEach(d => {
+      const item = document.createElement('div');
+      item.className = 'desc-item';
+      item.innerHTML = `<span class="desc-author">${d.player}</span><span class="desc-text">${d.text}</span>`;
+      list.appendChild(item);
+    });
+  }
+  document.getElementById('revealHeroName').textContent = state.currentHero;
+  goTo('screenHeroReveal');
+}
+
+// ════════════════════════════════════════
+//  IMPOSTOR MODE GAME
+// ════════════════════════════════════════
+function startImpostorGame() {
+  state.currentPlayerIdx = 0;
+  document.getElementById('igRoundInfo').textContent = `Раунд ${state.round}`;
+  updateImpostorGameUI();
+  goTo('screenImpostorGame');
+}
+
+function updateImpostorGameUI() {
+  const player = state.players[state.currentPlayerIdx];
+  document.getElementById('igCurrentPlayer').textContent = player;
+
+  // desc list
+  const list = document.getElementById('igDescList');
+  if (state.descriptions.length === 0) {
+    list.innerHTML = '<div style="font-size:13px;color:var(--text-dim);text-align:center;padding:12px;">Пока нет описаний</div>';
+  } else {
+    list.innerHTML = '';
+    state.descriptions.forEach(d => {
+      const item = document.createElement('div');
+      item.className = 'desc-item';
+      item.innerHTML = `<span class="desc-author">${d.player}</span><span class="desc-text">${d.text}</span>`;
+      list.appendChild(item);
+    });
+  }
+
+  const inputCard = document.getElementById('igInputCard');
+  const btnVote = document.getElementById('btnStartVoting');
+
+  if (state.currentPlayerIdx < state.players.length) {
+    inputCard.classList.remove('hidden');
+    btnVote.classList.add('hidden');
+    document.getElementById('igDescInput').value = '';
+  } else {
+    inputCard.classList.add('hidden');
+    btnVote.classList.remove('hidden');
+  }
+}
+
+function submitDescription() {
+  const input = document.getElementById('igDescInput');
+  const text = input.value.trim();
+  if (!text) return;
+  const player = state.players[state.currentPlayerIdx];
+  state.descriptions.push({ player, text });
+  state.currentPlayerIdx++;
+  updateImpostorGameUI();
+  if (state.currentPlayerIdx >= state.players.length) {
+    document.getElementById('igInputCard').classList.add('hidden');
+    document.getElementById('btnStartVoting').classList.remove('hidden');
+  }
+}
+
+// ════════════════════════════════════════
+//  VOTING
+// ════════════════════════════════════════
+let currentVoterIdx = 0;
+let selectedVote = null;
+
+function startVoting() {
+  currentVoterIdx = 0;
+  selectedVote = null;
+  state.votes = {};
+  showVoterTurn();
+  goTo('screenVoting');
+}
+
+function showVoterTurn() {
+  const voter = state.players[currentVoterIdx];
+  document.getElementById('votingRoundInfo').textContent = `Голосование — Раунд ${state.round}`;
+  document.getElementById('votingSubtitle').textContent = `Голосует: ${voter}`;
+  selectedVote = null;
+
+  const btn = document.getElementById('btnConfirmVote');
+  btn.disabled = true;
+  btn.style.opacity = '0.5';
+  document.getElementById('btnShowVoteResults').classList.add('hidden');
+
+  // Build vote options (can't vote for yourself)
+  const list = document.getElementById('votePlayersList');
+  list.innerHTML = '';
+  state.players.forEach(p => {
+    if (p === voter) return;
+    const opt = document.createElement('div');
+    opt.className = 'vote-option';
+    opt.dataset.name = p;
+    opt.innerHTML = `
+      <div class="vote-radio"><div class="vote-radio-inner"></div></div>
+      <div class="vote-name">${p}</div>
+    `;
+    opt.onclick = () => selectVoteOption(p);
+    list.appendChild(opt);
+  });
+
+  // Build desc reference
+  const dlist = document.getElementById('votingDescList');
+  dlist.innerHTML = '';
+  state.descriptions.forEach(d => {
+    const item = document.createElement('div');
+    item.className = 'desc-item';
+    item.innerHTML = `<span class="desc-author">${d.player}</span><span class="desc-text">${d.text}</span>`;
+    dlist.appendChild(item);
+  });
+}
+
+function selectVoteOption(name) {
+  selectedVote = name;
+  document.querySelectorAll('.vote-option').forEach(opt => {
+    opt.classList.toggle('selected', opt.dataset.name === name);
+  });
+  const btn = document.getElementById('btnConfirmVote');
+  btn.disabled = false;
+  btn.style.opacity = '1';
+}
+
+function confirmVote() {
+  if (!selectedVote) return;
+  const voter = state.players[currentVoterIdx];
+  state.votes[voter] = selectedVote;
+  currentVoterIdx++;
+
+  if (currentVoterIdx >= state.players.length) {
+    // All voted
+    document.getElementById('btnConfirmVote').classList.add('hidden');
+    document.getElementById('btnShowVoteResults').classList.remove('hidden');
+    buildVoteProgressUI();
+  } else {
+    showVoterTurn();
+  }
+}
+
+function buildVoteProgressUI() {
+  // tally
+  const tally = {};
+  state.players.forEach(p => tally[p] = 0);
+  Object.values(state.votes).forEach(v => { tally[v] = (tally[v]||0)+1; });
+  const maxVotes = Math.max(...Object.values(tally));
+  const list = document.getElementById('votePlayersList');
+  list.innerHTML = '';
+  const prog = document.createElement('div');
+  prog.className = 'vote-progress-list';
+  state.players.forEach(p => {
+    const c = tally[p] || 0;
+    const item = document.createElement('div');
+    item.className = 'vote-progress-item';
+    const pct = maxVotes > 0 ? (c / state.players.length) * 100 : 0;
+    item.innerHTML = `
+      <span class="vote-progress-name">${p}</span>
+      <div class="vote-bar-bg"><div class="vote-bar-fill" style="width:${pct}%"></div></div>
+      <span class="vote-count-num">${c}</span>
+    `;
+    prog.appendChild(item);
+  });
+  list.appendChild(prog);
+  document.getElementById('votingSubtitle').textContent = 'Результаты голосования';
+  document.getElementById('btnConfirmVote').classList.add('hidden');
+}
+
+function showVoteResults() {
+  // Find most voted
+  const tally = {};
+  state.players.forEach(p => tally[p] = 0);
+  Object.values(state.votes).forEach(v => { tally[v] = (tally[v]||0)+1; });
+  const mostVoted = Object.entries(tally).sort((a,b) => b[1]-a[1])[0][0];
+  const impostorName = state.players[state.impostorIdx];
+  const impostorVotedOut = mostVoted === impostorName;
+
+  if (impostorVotedOut) {
+    // Give impostor a chance to guess
+    showGuessScreen(impostorName);
+  } else {
+    // Impostor wins directly
+    showResult(false, impostorName);
+  }
+}
+
+// ════════════════════════════════════════
+//  IMPOSTOR GUESS
+// ════════════════════════════════════════
+function showGuessScreen(impostorName) {
+  document.getElementById('impostorGuessName').innerHTML =
+    `<strong>${impostorName}</strong> — ты разоблачён как импостер!<br>Угадай героя — и всё равно победишь.`;
+  document.getElementById('impostorGuessInput').value = '';
+
+  // Build heroes hint list
+  const hlist = document.getElementById('heroesList');
+  hlist.innerHTML = '';
+  HEROES.forEach(h => {
+    const chip = document.createElement('div');
+    chip.className = 'chip';
+    chip.style.cssText = 'cursor:pointer; font-size:11px;';
+    chip.textContent = h;
+    chip.onclick = () => {
+      document.getElementById('impostorGuessInput').value = h;
+    };
+    hlist.appendChild(chip);
+  });
+
+  goTo('screenGuess');
+}
+
+function submitGuess() {
+  const input = document.getElementById('impostorGuessInput').value.trim();
+  const impostorName = state.players[state.impostorIdx];
+  const correct = input.toLowerCase() === state.currentHero.toLowerCase();
+  showResult(!correct, impostorName, correct);
+}
+
+// ════════════════════════════════════════
+//  RESULT
+// ════════════════════════════════════════
+function showResult(teamWins, impostorName, impostorGuessedCorrect) {
+  const banner = document.getElementById('resultBanner');
+  const emoji = document.getElementById('resultEmoji');
+  const title = document.getElementById('resultTitle');
+  const subtitle = document.getElementById('resultSubtitle');
+
+  if (teamWins) {
+    banner.className = 'result-banner result-win';
+    emoji.textContent = '🎉';
+    title.textContent = 'Команда победила!';
+    subtitle.textContent = impostorGuessedCorrect === false
+      ? 'Импостер не угадал героя'
+      : 'Импостер был разоблачён';
+  } else {
+    banner.className = 'result-banner result-impostor-win';
+    emoji.textContent = '🕵️';
+    title.textContent = 'Импостер победил!';
+    subtitle.textContent = impostorGuessedCorrect
+      ? `${impostorName} угадал героя!`
+      : 'Команда указала не того';
+  }
+
+  document.getElementById('resultHeroName').textContent = state.currentHero;
+  document.getElementById('resultImpostorName').textContent = impostorName;
+
+  const dlist = document.getElementById('resultDescList');
+  dlist.innerHTML = '';
+  state.descriptions.forEach(d => {
+    const item = document.createElement('div');
+    item.className = 'desc-item';
+    const isImpostor = d.player === impostorName;
+    item.innerHTML = `
+      <span class="desc-author" style="${isImpostor ? 'color:rgba(255,51,85,0.7)' : ''}">${d.player}${isImpostor ? ' 🕵️' : ''}</span>
+      <span class="desc-text">${d.text}</span>
+    `;
+    dlist.appendChild(item);
+  });
+
+  goTo('screenResult');
+}
+
+// ════════════════════════════════════════
+//  UTILITIES
+// ════════════════════════════════════════
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+// Init
+buildPlayerInputs();
+</script>
+</body>
+</html>
